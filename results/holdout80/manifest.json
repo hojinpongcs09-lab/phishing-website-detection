@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "run_id": "62d4c71c-f674-4057-b2c2-b54d4bc30e7b",
+  "data_sha256": "6c5f9631753d20b8c1c114363ee02fa1893454b6ef2493eb25d0c13854a829cb",
+  "source_sha256": "d4476dc22acf1e25b8123715e9c6a259a06aacc4443cad4e2a6842a4eacfcec4",
+  "source_name": "train.py",
+  "config": {
+    "data": "data/phishing_dataset.csv",
+    "output": "results/holdout80",
+    "evaluate_test": false,
+    "seed": 42
+  },
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.7.2",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2"
+  },
+  "artifacts": {
+    "metrics.json": "e00a693351850c0a72fb9ede21951230e50bed078b70969607a183d3fdc1f459",
+    "splits.csv": "f831469a984d98ffdfb525b09adc6503293439a71e0dd6babad13949229ffc48",
+    "coefficients.csv": "fa3e4375b3c5a3134e4a385d33acbdf67e5de7d52b44e0d548e1b0aaee78b363",
+    "search_results.csv": "bf60a1f0c8a44b2764d3927457f193161bc3d9fc7bc11abad48bec6ee6046eff",
+    "model.joblib": "402d625f7a3e473721a9216ba048ab7400e96c32b981151bc275dd799e25dbd0"
+  }
+}

@@ -1,3 +1,4 @@
+from artifacts import verify_run
 """比較普通五折的 C 搜尋表現與完整訓練集係數大小，不使用測試資料。"""
 from pathlib import Path
 import numpy as np
@@ -11,6 +12,8 @@ from sklearn.linear_model import LogisticRegression
 
 
 def main():
+    verify_run(Path(__file__).resolve().parents[1]/'results/holdout80',
+               Path(__file__).resolve().parents[1]/'data/phishing_dataset.csv')
     root=Path(__file__).resolve().parents[1]
     base=root/'results/holdout80'; out=base/'plots'; out.mkdir(exist_ok=True)
     results=pd.read_csv(base/'search_results.csv')

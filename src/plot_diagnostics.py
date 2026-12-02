@@ -1,3 +1,4 @@
+from artifacts import verify_run
 """產生訓練／驗證診斷圖；不使用測試集。"""
 from pathlib import Path
 import json
@@ -15,6 +16,8 @@ from sklearn.calibration import CalibrationDisplay
 
 
 def main():
+    verify_run(Path(__file__).resolve().parents[1]/'results/holdout80',
+               Path(__file__).resolve().parents[1]/'data/phishing_dataset.csv')
     root = Path(__file__).resolve().parents[1]
     base = root / 'results/holdout80'
     out = base / 'plots'

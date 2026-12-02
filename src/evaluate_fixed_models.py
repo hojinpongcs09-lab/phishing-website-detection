@@ -1,4 +1,5 @@
 """明確執行才評估測試集，使用既有模型，不重新調參。"""
+from artifacts import verify_run
 from pathlib import Path
 import json
 import joblib
@@ -7,6 +8,7 @@ import pandas as pd
 from sklearn.dummy import DummyClassifier
 from sklearn.metrics import accuracy_score,precision_score,recall_score,f1_score,confusion_matrix,roc_auc_score,average_precision_score
 r=Path(__file__).resolve().parents[1]; base=r/'results/holdout80'
+verify_run(base,r/'data/phishing_dataset.csv')
 bundle=joblib.load(base/'model.joblib'); previous=json.loads((base/'metrics.json').read_text())
 df=pd.read_csv(r/'data/phishing_dataset.csv'); X=df[bundle['features']]; y=1-df.Result
 split=pd.read_csv(base/'splits.csv'); train=split.loc[split.split=='train','row_index'].to_numpy(); test=split.loc[split.split=='test','row_index'].to_numpy()

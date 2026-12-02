@@ -1,4 +1,5 @@
 """多數類別 baseline；使用主模型既有切分，預設只評估驗證集。"""
+from artifacts import verify_run
 import argparse
 import json
 from pathlib import Path
@@ -14,6 +15,7 @@ def main():
     parser.add_argument('--evaluate-test', action='store_true')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
+    verify_run(root/'results/holdout80', root/'data/phishing_dataset.csv')
     frame = pd.read_csv(root/'data/phishing_dataset.csv')
     X, y = frame.drop(columns='Result'), 1-frame.Result
     splits = pd.read_csv(root/'results/holdout80/splits.csv')

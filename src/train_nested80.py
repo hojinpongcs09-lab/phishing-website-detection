@@ -1,5 +1,6 @@
 """80/10/10 分組切分；訓練集內巢狀五乘三折、驗證集選門檻，測試預設不評估。"""
 # argparse 接收命令列選項；json 儲存指標；Path 處理檔案路徑。
+from artifacts import write_manifest
 import argparse
 import json
 from pathlib import Path
@@ -43,7 +44,7 @@ def main():
     # 原 CSV：0＝釣魚、1＝合法；轉為 y：1＝釣魚（正類）、0＝合法。
     y = 1 - frame.Result
     # 以完整的 30 個特徵組合建立 group ID，不使用標籤，也不以雜湊值代替組合。
-    # 特徵相同但標籤不同的樣本也屬於同一組，避免跨資料集。 也就是group_split -> 提升dividivity
+    # 特徵相同但標籤不同的樣本也屬於同一組，避免跨資料集。
     groups = pd.factorize(pd.MultiIndex.from_frame(X), sort=True)[0]
     # 衝突數只作統計紀錄，不依標籤修改資料或建立分組。
     conflicts = int(pd.DataFrame({'group': groups, 'y': y}).groupby('group').y.nunique().gt(1).sum())
@@ -173,6 +174,7 @@ def main():
                   'split': ['train']*len(train)+['validation']*len(valid)+['test']*len(test)}).to_csv(args.output / 'splits.csv', index=False)
     # 保存完整 Pipeline、門檻及欄位順序，供之後以相同預處理方式預測。
     joblib.dump({'pipeline': model, 'threshold': threshold, 'features': list(X.columns)}, args.output / 'model.joblib')
+    write_manifest(args.output, args.data, __file__, vars(args) | {'data': str(args.data), 'output': str(args.output)})
     print(json.dumps(report, indent=2))
 
 
