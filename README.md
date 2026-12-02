@@ -116,3 +116,9 @@ make cases           # 更新誤判分析並繪製兩筆案例
 固定普通五折模型的測試重評：Accuracy 92.45%、Recall 95.36%、FPR 9.43%，多數類別基準 Accuracy 60.71%、Recall 0%。此測試集曾於前期探索被查看，非全新獨立確認；不能與驗證成績直接排名。
 
 `src/evaluate_fixed_models.py` 僅在明確執行時載入既有模型評估 test，不重新訓練，結果寫至 `results/final_comparison`。日常 make 指令不執行它。模型二進位不提交，重現需先 make train。
+
+## 實驗完整性與環境
+
+訓練完成會產生 manifest.json，記錄資料、訓練程式及核心產物的 SHA-256、設定、執行 ID 與實際套件版本。分析前會核對資料及核心產物，缺失或不一致時停止；需先重新訓練，不要混用不同執行的模型與指標。比較工具會核對完整列索引與切分用途，而非只比較筆數。manifest 不能證明沒有洩漏，也不是安全簽章。
+
+requirements.txt 為支援範圍；requirements-lock.txt 記錄本次本機實際使用的固定套件版本（Python 版本見 environment.json）。以 `python -m pip install -r requirements-lock.txt` 安裝固定版本；不同作業系統或 Python 版本可能需調整。核心產物包含未提交的 model.joblib，因此 clone 後請先 make train、make nested 再執行分析。

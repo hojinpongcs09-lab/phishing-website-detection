@@ -1,3 +1,4 @@
+from artifacts import verify_run
 """解釋兩筆非衝突驗證誤判；特徵貢獻為 logit 單位，非因果效果。"""
 from pathlib import Path
 import json
@@ -10,6 +11,10 @@ import matplotlib.pyplot as plt
 
 
 def main():
+    from analyze_errors import main as refresh_errors
+    refresh_errors()
+    verify_run(Path(__file__).resolve().parents[1]/'results/holdout80',
+               Path(__file__).resolve().parents[1]/'data/phishing_dataset.csv')
     root=Path(__file__).resolve().parents[1]; base=root/'results/holdout80'
     errors=pd.read_csv(base/'validation_errors.csv')
     contributions=pd.read_csv(base/'validation_contributions.csv').set_index('row_index')

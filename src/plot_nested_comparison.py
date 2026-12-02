@@ -1,4 +1,5 @@
 """繪製巢狀外折與相同驗證集比較，不讀取測試預測。"""
+from artifacts import verify_run, require_same_splits
 from pathlib import Path
 import json
 import numpy as np
@@ -9,6 +10,9 @@ import matplotlib.pyplot as plt
 
 def main():
     root=Path(__file__).resolve().parents[1]
+    for folder in ['holdout80','nested_main']:
+        verify_run(root/'results'/folder, root/'data/phishing_dataset.csv')
+    require_same_splits(root/'results/holdout80', root/'results/nested_main')
     ordinary=json.loads((root/'results/holdout80/metrics.json').read_text())
     nested=json.loads((root/'results/nested_main/metrics.json').read_text())
     assert ordinary['split_rows']==nested['split_rows']

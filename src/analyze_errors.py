@@ -1,3 +1,4 @@
+from artifacts import verify_run
 """分析 holdout80 驗證集誤判，不計算測試集預測。"""
 import json
 from pathlib import Path
@@ -7,6 +8,8 @@ import pandas as pd
 
 
 def main():
+    verify_run(Path(__file__).resolve().parents[1]/'results/holdout80',
+               Path(__file__).resolve().parents[1]/'data/phishing_dataset.csv')
     root = Path(__file__).resolve().parents[1]
     output = root / 'results/holdout80'
     bundle = joblib.load(output / 'model.joblib')
