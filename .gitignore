@@ -13,3 +13,8 @@ results/**
 !results/**/*.json
 !results/**/*.csv
 !results/**/*.png
+
+!results/model_comparison/
+!results/model_comparison/*.json
+!results/model_comparison/*.csv
+!results/model_comparison/*.png

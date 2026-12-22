@@ -56,3 +56,7 @@ compare: require-env
 .PHONY: cases
 cases: errors
 	$(VENV_PYTHON) src/plot_error_cases.py
+
+.PHONY: models
+models: require-env
+	$(VENV_PYTHON) src/compare_models.py

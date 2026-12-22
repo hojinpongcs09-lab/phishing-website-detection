@@ -122,3 +122,18 @@ make cases           # 更新誤判分析並繪製兩筆案例
 訓練完成會產生 manifest.json，記錄資料、訓練程式及核心產物的 SHA-256、設定、執行 ID 與實際套件版本。分析前會核對資料及核心產物，缺失或不一致時停止；需先重新訓練，不要混用不同執行的模型與指標。比較工具會核對完整列索引與切分用途，而非只比較筆數。manifest 不能證明沒有洩漏，也不是安全簽章。
 
 requirements.txt 為支援範圍；requirements-lock.txt 記錄本次本機實際使用的固定套件版本（Python 版本見 environment.json）。以 `python -m pip install -r requirements-lock.txt` 安裝固定版本；不同作業系統或 Python 版本可能需調整。核心產物包含未提交的 model.joblib，因此 clone 後請先 make train、make nested 再執行分析。
+
+## 擴充實驗：線性 softmax 與非線性 MLP
+
+以相同 80/10/10 群組切分新增 `make models`（先 make train）。此指令只評估 validation，結果存於 results/model_comparison。原主分析與巢狀流程保留。
+
+參考另一個 ML 語音輪替專案的「固定表示、比較分類頭」思路，並非搬用音訊模型或資料。該專案的 EOT／INT 是兩個獨立 sigmoid 任務；本專案的合法／釣魚互斥，因此使用二類 softmax。TCN 的時序假設不適用這份無時間順序的 30 特徵，不加入比較。
+
+- 線性 softmax：30 → 2 logits → softmax。
+- MLP softmax：30 → 8 或 16 個 ReLU 單元 → 2 logits → softmax。
+- 兩者固定 StandardScaler，五折分組 CV 以 AP 選設定，L2 alpha∈{0.0001,0.001,0.01}，使用平均交叉熵加 alpha/2 權重平方和，截距不懲罰。使用 SciPy L-BFGS-B（不設邊界），最多 5000 次迭代（初步 1000 次未收斂後增加，非依測試成績調整）。
+- alpha 的尺度與 sklearn LR 的 C 不同，不可直接將數值比較。二類線性 softmax 與 sigmoid 具有相同表示能力；任何差異仍可能來自懲罰、調參範圍與最佳化設定。
+- 驗證集各自選 F1 門檻，再報告驗證結果；這些不是未偏的最終測試結果。MLP 搜尋 6 組、線性 softmax 搜尋 3 組，原 LR 搜尋 10 組，屬受控探索，非等預算模型排名。
+- MLP 為非凸最佳化，目前 seed=42 單一初始化；未證明跨種子穩定性。紀錄收斂警告與最終收斂狀態，不能忽略未收斂結果。
+
+softmax_model.py 提供可被 sklearn clone 的分類器；tests/test_softmax.py 以有限差分核對反向傳播梯度，並檢查機率與可學習性。模型二進位不提交。
