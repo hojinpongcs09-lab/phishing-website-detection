@@ -8,13 +8,13 @@ results/**
 !results/holdout80/
 !results/holdout80/plots/
 !results/nested_main/
-!results/baseline/
 !results/final_comparison/
 !results/**/*.json
 !results/**/*.csv
 !results/**/*.png
 
-!results/model_comparison/
-!results/model_comparison/*.json
-!results/model_comparison/*.csv
-!results/model_comparison/*.png
+
+!results/controlled_comparison/
+!results/controlled_comparison/*.json
+!results/controlled_comparison/*.csv
+!results/controlled_comparison/*.png

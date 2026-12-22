@@ -7,7 +7,7 @@ VENV_PYTHON := $(VENV)/bin/python
 .PHONY: help setup check train nested require-env
 
 help:
-	@echo "make baseline / errors / plots / regularization / compare / cases：基準與分析工具（詳 README）"
+	@echo "make models / errors / plots / regularization / compare / cases：對照與分析工具（詳 README）"
 	@echo "make nested 執行 80/10/10 巢狀 5×3 折驗證"
 	@echo "make setup  建立虛擬環境並安裝套件（首次使用）"
 	@echo "make check  檢查資料、重複列與衝突標籤"
@@ -41,9 +41,6 @@ plots: require-env
 nested: require-env
 	$(VENV_PYTHON) src/train_nested80.py
 
-.PHONY: baseline
-baseline: require-env
-	$(VENV_PYTHON) src/baseline.py
 
 .PHONY: regularization
 regularization: require-env
@@ -59,4 +56,5 @@ cases: errors
 
 .PHONY: models
 models: require-env
-	$(VENV_PYTHON) src/compare_models.py
+	$(VENV_PYTHON) src/controlled_experiment.py
+	$(VENV_PYTHON) src/summarize_controlled.py
