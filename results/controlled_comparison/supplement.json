@@ -1,0 +1,37 @@
+{
+  "equivalence": [
+    {
+      "pair": [
+        "logistic",
+        "softmax"
+      ],
+      "max_probability_difference": 2.719658193395258e-05
+    },
+    {
+      "pair": [
+        "logistic_plus_l2",
+        "softmax_plus_l2"
+      ],
+      "max_probability_difference": 6.573060365444583e-06
+    }
+  ],
+  "mlp_fixed_0_5_summary": {
+    "accuracy": {
+      "mean": 0.9465994962216623,
+      "std": 0.0009573261335844979
+    },
+    "recall": {
+      "mean": 0.9394045534150613,
+      "std": 0.010405219458853206
+    },
+    "fpr": {
+      "mean": 0.0467741935483871,
+      "std": 0.009335352340959857
+    },
+    "f1": {
+      "mean": 0.9440279163968768,
+      "std": 0.0012219677528685956
+    }
+  },
+  "validation_predictions_only": true
+}

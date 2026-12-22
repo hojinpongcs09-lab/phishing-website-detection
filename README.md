@@ -1,6 +1,8 @@
-# 以網站特徵與 L2 正則化邏輯斯迴歸辨識釣魚網站
+# 網站特徵釣魚辨識：線性模型、L2 與多種子 MLP
 
 陽明 ML 第八組。以 UCI Phishing Websites 的 30 個特徵辨識釣魚網站，研究分組驗證、模型可解釋性與漏判／誤報取捨。
+
+目前主實驗是「Logistic／Softmax × 無 L2／有 L2」，統一標準化、五折與有效懲罰尺度，再比較五個初始化的 MLP。執行 `make train` 後執行 `make models`；完整結果見 [report.md](report.md)。下方保留的普通與巢狀五折是前期流程，不混用其成績。
 
 ## 安裝與執行
 
@@ -100,22 +102,31 @@ results/holdout80/plots 包含學習曲線、驗證混淆矩陣、ROC、PR、校
 
 Repo 為公開；程式與報告目前未另行授予開源授權。專案整理與程式使用 Codex 輔助，原報告的 AI 揭露保留於 PDF。
 
-## 正式 baseline 與研究報告
+## 目前研究主線：2×2 線性消融，再比較非線性 MLP
 
-Baseline 為 `DummyClassifier(strategy="most_frequent")`，僅依訓練集決定多數類別，永遠預測合法網站。L2 邏輯斯迴歸為主要模型，原始 RF 只作歷史探索紀錄。
+`make models`（先 `make train`）執行完整對照，輸出 `results/controlled_comparison`。不重新切分、不計算 test 預測。
 
-```bash
-make baseline        # 相同切分下的多數類別驗證基準，需先 make train
-make regularization  # 各 C 的五折 AP 與權重大小，需先 make train
-make compare         # 普通／巢狀結果比較，需先 make train、make nested
-make cases           # 更新誤判分析並繪製兩筆案例
-```
+1. 四組：Logistic、Softmax、Logistic＋L2、Softmax＋L2。
+2. 全部固定 StandardScaler、相同五折 StratifiedGroupKFold、平均交叉熵、同類 L-BFGS-B 求解與相同精度。每折獨立估計縮放器。無 L2 使用精確 lambda=0，而非假裝很大的 C。
+3. 加 L2 的兩組均搜尋有效 lambda∈{0.00001,0.0001,0.001,0.01,0.1}，以相同五折平均 AP 選設定。不加 L2 的組別沒有正則化超參數。
+4. 線性參考由訓練內 CV AP 精確最高者選出，同分優先較強 lambda、再 sigmoid。非常小的分數差異不代表統計或實際優勢。
+5. MLP 搜尋隱藏單元 {8,16}、alpha∈{0.0001,0.001,0.01}，每組以三個初始化（42,43,44）×相同五折共15次評估的平均 AP 選設定；固定設定後報告五個初始化（42–46）的全部結果與樣本標準差，不挑最高分 seed。
+6. 各固定模型在同一 validation 上以 F1 選門檻，同分優先低 FPR、再較高門檻。MLP 每個 seed 皆使用相同門檻選擇規則；其跨 seed 指標波動包含門檻變化，不是固定門檻的不確定性。
+7. MLP 學習曲線固定已選設定，使用三個群組抽樣／初始化 seed 與五種資料比例。陰影為波動標準差，非信賴區間；完整資料點只反映初始化變化。曲線 Accuracy 固定門檻0.5。
 
-完整研究結果、圖表與限制見 [report.md](report.md)。普通版驗證 Accuracy 93.03%、Recall 91.59%；巢狀版驗證 Accuracy 93.12%、Recall 91.59%，兩者僅差一筆誤報。
+這些仍是反覆開發過的驗證集上的探索結果。三個調參種子也包含在五個最終種子中，標準差只作描述，不能稱為外部獨立確認；目前只有原歷史 L2 做過外層巢狀驗證，不能將其結論套到新模型搜尋。
 
-固定普通五折模型的測試重評：Accuracy 92.45%、Recall 95.36%、FPR 9.43%，多數類別基準 Accuracy 60.71%、Recall 0%。此測試集曾於前期探索被查看，非全新獨立確認；不能與驗證成績直接排名。
+### 對齊 L2 的方法
 
-`src/evaluate_fixed_models.py` 僅在明確執行時載入既有模型評估 test，不重新訓練，結果寫至 `results/final_comparison`。日常 make 指令不執行它。模型二進位不提交，重現需先 make train。
+Sigmoid 定義 v 為特徵權重，目標為平均 BCE + lambda/2 × ||v||²，截距不懲罰。兩類 softmax 令 v=w1−w0；在中心化表示 w0=−v/2、w1=v/2 下，||W||²=||v||²/2。因此對 softmax 使用平均 CE + lambda × ||W||²，與 sigmoid 的有效懲罰一致。兩者均從零初始化並使用相同求解容許誤差。測試同時核對目標函數代數與訓練後機率接近。
+
+MLP 使用一般平均 CE + alpha/2 × 各層權重平方和，不懲罰偏置；因架構不同，不宣稱其 alpha 與線性有效 lambda 對應相同模型容量。兩類線性 softmax 與 sigmoid 表示能力相同，MLP 的非線性差異來自 ReLU 隱藏層。
+
+### 舊主分析的定位
+
+`make train`（普通五折）與 `make nested`（80/10/10 訓練集內巢狀5×3）保留為前期 L2 分析及資料切分／誤判工具的來源。舊流程曾搜尋是否標準化與 sklearn C；不可與新的有效 lambda 等同，也不可拿舊分數代替新對齊實驗。原始 RF 只作歷史探索，不再作為正式比較。
+
+完整結果見 report.md。最終簡報 PDF、可編輯來源與逐頁口語講稿存於 docs/final/。
 
 ## 實驗完整性與環境
 
@@ -123,17 +134,13 @@ make cases           # 更新誤判分析並繪製兩筆案例
 
 requirements.txt 為支援範圍；requirements-lock.txt 記錄本次本機實際使用的固定套件版本（Python 版本見 environment.json）。以 `python -m pip install -r requirements-lock.txt` 安裝固定版本；不同作業系統或 Python 版本可能需調整。核心產物包含未提交的 model.joblib，因此 clone 後請先 make train、make nested 再執行分析。
 
-## 擴充實驗：線性 softmax 與非線性 MLP
 
-以相同 80/10/10 群組切分新增 `make models`（先 make train）。此指令只評估 validation，結果存於 results/model_comparison。原主分析與巢狀流程保留。
+最新結果摘要：四組線性驗證 Accuracy 均93.03%；選出線性代表為無L2 Logistic（CV差異極小）。MLP五種子平均Accuracy95.06% ±0.07個百分點，Recall94.40% ±1.95個百分點、FPR4.32% ±1.75個百分點。過擬合與門檻風險仍需如report.md所述，不能只因Accuracy穩定就稱整體穩定。
 
-參考另一個 ML 語音輪替專案的「固定表示、比較分類頭」思路，並非搬用音訊模型或資料。該專案的 EOT／INT 是兩個獨立 sigmoid 任務；本專案的合法／釣魚互斥，因此使用二類 softmax。TCN 的時序假設不適用這份無時間順序的 30 特徵，不加入比較。
+## 最終簡報與逐頁講稿
 
-- 線性 softmax：30 → 2 logits → softmax。
-- MLP softmax：30 → 8 或 16 個 ReLU 單元 → 2 logits → softmax。
-- 兩者固定 StandardScaler，五折分組 CV 以 AP 選設定，L2 alpha∈{0.0001,0.001,0.01}，使用平均交叉熵加 alpha/2 權重平方和，截距不懲罰。使用 SciPy L-BFGS-B（不設邊界），最多 5000 次迭代（初步 1000 次未收斂後增加，非依測試成績調整）。
-- alpha 的尺度與 sklearn LR 的 C 不同，不可直接將數值比較。二類線性 softmax 與 sigmoid 具有相同表示能力；任何差異仍可能來自懲罰、調參範圍與最佳化設定。
-- 驗證集各自選 F1 門檻，再報告驗證結果；這些不是未偏的最終測試結果。MLP 搜尋 6 組、線性 softmax 搜尋 3 組，原 LR 搜尋 10 組，屬受控探索，非等預算模型排名。
-- MLP 為非凸最佳化，目前 seed=42 單一初始化；未證明跨種子穩定性。紀錄收斂警告與最終收斂狀態，不能忽略未收斂結果。
+- [簡報 PDF](docs/final/presentation.pdf)
+- [可編輯 PPTX](docs/final/presentation.pptx)
+- [20頁口語講稿](docs/final/speaker_notes.txt)
 
-softmax_model.py 提供可被 sklearn clone 的分類器；tests/test_softmax.py 以有限差分核對反向傳播梯度，並檢查機率與可學習性。模型二進位不提交。
+報告與簡報將初始化標準差、選門檻及歷史測試限制一併揭露。講稿為重點口語版，可依課堂時間刪減。

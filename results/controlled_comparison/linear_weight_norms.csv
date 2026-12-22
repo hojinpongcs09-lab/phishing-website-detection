@@ -1,0 +1,5 @@
+model,lambda,effective_weight_l2_norm
+Logistic,0.0,7.830310442893996
+Logistic + L2,1e-05,4.460726552491138
+Softmax,0.0,8.261689760979738
+Softmax + L2,1e-05,4.4608601203826765

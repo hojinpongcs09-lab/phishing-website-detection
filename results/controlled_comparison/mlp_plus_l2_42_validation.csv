@@ -1,4 +1,4 @@
-row_index,actual_phishing,phishing_probability
+row_index,y_phishing,probability
 6,1,0.9999667747654437
 12,1,0.9999424259438248
 33,0,0.001818118309101317
